@@ -223,6 +223,17 @@ Then submit a short test session through Open OnDemand and confirm:
 This app has been tested on Open OnDemand deployments using Slurm and compute
 nodes with `code`, `ttyd`, and `rg` installed.
 
+## Development and releases
+
+The main repository is the private GitLab project
+`phoebe-admins/phoebe-ondemand-apps/bc_code_tunnel` on gitlab.fzu.cz; changes are
+made there through merge requests into `main`. This GitHub repository is the
+public copy and is updated deliberately: merge `main` into the protected branch
+`public` in GitLab, and after the checks pass, start the manual CI job
+`publish-github`. It pushes `public` to GitHub `main` (fast-forward only) and the
+`v*` tags contained in it. Do not commit on GitHub directly: the next publish
+would be rejected.
+
 ## Troubleshooting
 
 ### The form shows `CHANGE_ME` as the cluster
