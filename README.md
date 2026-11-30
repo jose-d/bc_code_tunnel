@@ -193,6 +193,17 @@ OnDemand session when the tunnel is no longer needed.
 
 ## Testing
 
+Automated checks (run by `.gitlab-ci.yml`, and locally from the repository root):
+
+- `shellcheck -S warning template/*.sh template/bin/*.sh ci/*.sh`
+- `ruby ci/render_templates.rb`: renders `form.yml.erb`, `submit.yml.erb`,
+  `template/form.sh.erb` and `info.html.erb` for `site.yml.example` and
+  `ci/site.alt.yml` and checks the result.
+- `ci/test_script.sh`: runs `template/script.sh` with fake `code`, `ttyd` and
+  `squeue` commands in a throw-away `$HOME` (default vs per-job tunnel, `squeue`
+  failure, per-node login cache, startup sweep, tunnel names). Needs bash,
+  ripgrep and util-linux.
+
 After deployment, verify the app with:
 
 ```bash
@@ -211,6 +222,17 @@ Then submit a short test session through Open OnDemand and confirm:
 
 This app has been tested on Open OnDemand deployments using Slurm and compute
 nodes with `code`, `ttyd`, and `rg` installed.
+
+## Development and releases
+
+The main repository is the private GitLab project
+`phoebe-admins/phoebe-ondemand-apps/bc_code_tunnel` on gitlab.fzu.cz; changes are
+made there through merge requests into `main`. This GitHub repository is the
+public copy and is updated deliberately: merge `main` into the protected branch
+`public` in GitLab, and after the checks pass, start the manual CI job
+`publish-github`. It pushes `public` to GitHub `main` (fast-forward only) and the
+`v*` tags contained in it. Do not commit on GitHub directly: the next publish
+would be rejected.
 
 ## Troubleshooting
 
