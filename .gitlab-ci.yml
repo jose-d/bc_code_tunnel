@@ -51,7 +51,10 @@ probe-deploy-hosts:
     - |
       rc=0
       for h in $DEPLOY_HOSTS; do
-        addr="$(dig +short "$h" | tail -n 1 || true)"
+        case "$h" in
+          *[!0-9.]*) addr="$(dig +short "$h" | tail -n 1 || true)" ;;
+          *) addr="$h" ;;
+        esac
         if [ -z "$addr" ]; then
           echo "$h: does not resolve"; rc=1; continue
         fi
