@@ -211,6 +211,23 @@ Verify that `ttyd` is installed on the compute node. If it is not on `PATH`, set
 Confirm the user completed GitHub device login in the browser and that compute
 nodes can reach the external services required by VS Code Remote Tunnels.
 
+### Old tunnels stay in the VS Code tunnel list
+
+Each session registers a tunnel named `<jobid>-<host>` with its CLI data in
+`~/.local/cache/<jobid>`. When Slurm ends a job (cancel or time limit), the Open
+OnDemand job wrapper exits on SIGTERM and the job's processes are killed, so the
+exit-time `code tunnel unregister` usually cannot finish. The next session of the
+same user therefore sweeps leftovers in the background at startup: every
+`~/.local/cache/<numeric id>` that holds VS Code CLI tunnel data (`code_tunnel.json` or
+`tunnel-stable.lock`), is not an active job
+of the user (`squeue -u $USER`) and belongs to the same Slurm cluster (marker file
+`.ood-slurm-cluster`) is deleted, after `code tunnel unregister` if a tunnel was
+registered. The unregister never prompts: if the saved login has expired (it asks
+for a new device login), it is stopped, and the old tunnel may stay listed as
+offline. The sweep is logged in the
+session's status view. If `squeue` fails, nothing is swept. Users can also remove
+an offline tunnel in VS Code (Remote Explorer, right-click, Unregister).
+
 ### The job is submitted to the wrong partition or account
 
 Review `partitions`, `default_partition`, and `submit_native` in `site.yml`.
