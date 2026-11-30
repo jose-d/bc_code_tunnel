@@ -1,0 +1,54 @@
+# Test fixture for ci/render_templates.rb: exercises the submit options that
+# site.yml.example leaves at their defaults. Not a real site.
+cluster: test_cluster
+
+default_partition: interactive
+partitions:
+  - label: Interactive CPU
+    value: interactive
+    form_options:
+      data-hide-gpu-count: "true"
+      data-set-gpu-count: "0"
+  - label: Interactive GPU
+    value: interactive_gpu
+    form_options:
+      data-hide-gpu-count: "false"
+      data-set-gpu-count: "1"
+
+gpu_count:
+  enabled: true
+  partitions: [interactive_gpu]
+  gres: gpu:a100
+  options:
+    - ["0 GPUs", "0"]
+    - ["1 GPU", "1"]
+    - ["2 GPUs", "2"]
+  default: "0"
+
+hours:
+  - ["4 hours", "4"]
+  - ["48 hours", "48"]
+default_hours: "4"
+
+cpus:
+  - ["4", "4"]
+default_num_cpus: "4"
+
+memory_gb:
+  - ["16", "16"]
+default_memory_gb: "16"
+
+submit:
+  partition_in_native: true
+  time_format: minutes
+  memory_format: mib
+  qos: normal
+  nodes: 1
+  ntasks: 1
+
+submit_native:
+  - "--account=test"
+
+paths:
+  code: /opt/vscode/bin/code
+  ttyd: /opt/ttyd/bin/ttyd

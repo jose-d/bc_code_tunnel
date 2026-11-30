@@ -193,6 +193,17 @@ OnDemand session when the tunnel is no longer needed.
 
 ## Testing
 
+Automated checks (run by `.gitlab-ci.yml`, and locally from the repository root):
+
+- `shellcheck -S warning template/*.sh template/bin/*.sh ci/*.sh`
+- `ruby ci/render_templates.rb`: renders `form.yml.erb`, `submit.yml.erb`,
+  `template/form.sh.erb` and `info.html.erb` for `site.yml.example` and
+  `ci/site.alt.yml` and checks the result.
+- `ci/test_script.sh`: runs `template/script.sh` with fake `code`, `ttyd` and
+  `squeue` commands in a throw-away `$HOME` (default vs per-job tunnel, `squeue`
+  failure, per-node login cache, startup sweep, tunnel names). Needs bash,
+  ripgrep and util-linux.
+
 After deployment, verify the app with:
 
 ```bash
