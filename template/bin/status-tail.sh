@@ -12,13 +12,14 @@ VS Code Tunnel status viewer
 
 This page is read-only.
 
-Tunnel name: ${tunnel_name}
+Tunnel name: ${tunnel_name} (${OOD_CODE_TUNNEL_MODE:-per-job} tunnel)
 Host: $(hostname -f)
 Slurm job: ${SLURM_JOB_ID}
 
 What to do:
-1. Wait for the device-login URL and code below.
-2. Complete login in your browser.
+1. If a device-login URL and code appear below, complete that login in your browser.
+   (Your default tunnel keeps its login, so later sessions usually skip this.)
+2. Wait until the log shows the tunnel is ready.
 3. Open local VS Code and attach from Remote Explorer -> Tunnels.
 
 EOF

@@ -7,6 +7,7 @@ end
 
 status = info["status"].to_s
 tunnel_name = info["tunnel_name"].to_s
+tunnel_mode = info["mode"].to_s
 login_url = info["login_url"].to_s
 device_code = info["device_code"].to_s
 session_state =
@@ -29,6 +30,11 @@ session_state =
     starting
   <% else %>
     <code><%= tunnel_name %></code>
+    <% if tunnel_mode == "default" %>
+      <small>(your default tunnel, reused across sessions)</small>
+    <% elsif tunnel_mode == "per-job" %>
+      <small>(extra tunnel for this session only)</small>
+    <% end %>
   <% end %>
 </p>
 
