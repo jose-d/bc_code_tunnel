@@ -51,7 +51,7 @@ probe-deploy-hosts:
     - |
       rc=0
       for h in $DEPLOY_HOSTS; do
-        addr="$(getent hosts "$h" | awk '{print $1}')"
+        addr="$(dig +short "$h" | tail -n 1 || true)"
         if [ -z "$addr" ]; then
           echo "$h: does not resolve"; rc=1; continue
         fi
