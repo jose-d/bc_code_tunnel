@@ -160,13 +160,36 @@ paths:
 
 1. Launch the app from Open OnDemand.
 2. Open the browser status view.
-3. Follow the GitHub device-login prompt shown by the VS Code CLI.
+3. If the session view shows a GitHub device-login prompt, complete it.
 4. Open local VS Code.
 5. Use Remote Explorer, then Tunnels, and connect to the tunnel name shown in
    the session view.
 
 Closing the browser status view does not stop the Slurm job. End the Open
 OnDemand session when the tunnel is no longer needed.
+
+### Default and per-job tunnels
+
+- **Default tunnel.** A user's first session (per Slurm cluster) gets the
+  default tunnel `<user>-<cluster>` (lower-case, at most 20 characters; a long
+  user name is shortened). Its CLI data stays in
+  `~/.local/share/ood-code-tunnel/<cluster>/`, so VS Code always lists the same
+  tunnel. The GitHub login is kept **per compute node**: the first session on a
+  node asks for a device login, later sessions on that node do not.
+- **Per-job tunnels.** A session that starts while the user's default tunnel is
+  in use gets its own tunnel `<jobid>-<host>` with data in
+  `~/.local/cache/<jobid>`, and asks for a device login. It is removed after
+  the job ends (see "Old tunnels stay in the VS Code tunnel list").
+- The default slot belongs to the job id in
+  `~/.local/share/ood-code-tunnel/<cluster>.job`. It is free again when that job
+  is no longer active in `squeue`, so nothing has to run at job end. If `squeue`
+  fails, the session falls back to a per-job tunnel.
+- Why per node: without a keyring the VS Code CLI stores the login in
+  `token.json`, encrypted with a key derived from `/etc/machine-id`, so a token
+  only works on the node that created it. The app keeps one copy per node in
+  `~/.local/share/ood-code-tunnel/<cluster>-tokens/<host>.json` (mode 0600), puts
+  the node's copy in place before the tunnel starts and saves it back whenever the
+  CLI writes a new one.
 
 ## Testing
 
@@ -242,6 +265,11 @@ These values are intentionally site-local.
 - Network-restricted compute nodes may not be able to establish VS Code tunnels.
 - The app does not install VS Code CLI, `ttyd`, or `rg`; deployers must provide
   them on compute nodes.
+- One default tunnel per user and Slurm cluster at a time; further concurrent
+  sessions get per-job tunnels.
+- GitHub login tokens for the default tunnel are stored in the user's home
+  (`~/.local/share/ood-code-tunnel/`, readable by the user only). Delete that
+  directory to forget them.
 
 ## Support
 
